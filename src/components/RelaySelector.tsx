@@ -24,10 +24,16 @@ interface RelaySelectorProps {
 export function RelaySelector(props: RelaySelectorProps) {
   const { className } = props;
   const { config, updateConfig, presetRelays = [] } = useAppContext();
-  
+
   const selectedRelay = config.relayUrl;
+
   const setSelectedRelay = (relay: string) => {
-    updateConfig((current) => ({ ...current, relayUrl: relay }));
+    updateConfig((current) => ({
+      ...current,
+      relayUrl: relay,
+      useProfileRelays: false,
+      relayUrls: undefined,
+    }));
   };
 
   const [open, setOpen] = useState(false);
@@ -35,16 +41,29 @@ export function RelaySelector(props: RelaySelectorProps) {
 
   const selectedOption = presetRelays.find((option) => option.url === selectedRelay);
 
+  // Display text for the selected option
+  const getDisplayText = () => {
+    if (selectedOption) {
+      return selectedOption.name;
+    }
+
+    if (selectedRelay) {
+      return selectedRelay.replace(/^wss?:\/\//, '');
+    }
+
+    return "Select relay...";
+  };
+
   // Function to normalize relay URL by adding wss:// if no protocol is present
   const normalizeRelayUrl = (url: string): string => {
     const trimmed = url.trim();
     if (!trimmed) return trimmed;
-    
+
     // Check if it already has a protocol
     if (trimmed.includes('://')) {
       return trimmed;
     }
-    
+
     // Add wss:// prefix
     return `wss://${trimmed}`;
   };
@@ -60,7 +79,7 @@ export function RelaySelector(props: RelaySelectorProps) {
   const isValidRelayInput = (value: string): boolean => {
     const trimmed = value.trim();
     if (!trimmed) return false;
-    
+
     // Basic validation - should contain at least a domain-like structure
     const normalized = normalizeRelayUrl(trimmed);
     try {
@@ -83,12 +102,7 @@ export function RelaySelector(props: RelaySelectorProps) {
           <div className="flex items-center gap-2">
             <Wifi className="h-4 w-4" />
             <span className="truncate">
-              {selectedOption 
-                ? selectedOption.name 
-                : selectedRelay 
-                  ? selectedRelay.replace(/^wss?:\/\//, '')
-                  : "Select relay..."
-              }
+              {getDisplayText()}
             </span>
           </div>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -96,8 +110,8 @@ export function RelaySelector(props: RelaySelectorProps) {
       </PopoverTrigger>
       <PopoverContent className="w-[300px] p-0">
         <Command>
-          <CommandInput 
-            placeholder="Search relays or type URL..." 
+          <CommandInput
+            placeholder="Search relays or type URL..."
             value={inputValue}
             onValueChange={setInputValue}
           />
@@ -122,10 +136,13 @@ export function RelaySelector(props: RelaySelectorProps) {
                 </div>
               )}
             </CommandEmpty>
-            <CommandGroup>
+
+
+
+            <CommandGroup heading="Public Relays">
               {presetRelays
-                .filter((option) => 
-                  !inputValue || 
+                .filter((option) =>
+                  !inputValue ||
                   option.name.toLowerCase().includes(inputValue.toLowerCase()) ||
                   option.url.toLowerCase().includes(inputValue.toLowerCase())
                 )

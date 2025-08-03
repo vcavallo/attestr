@@ -95,7 +95,121 @@
     @apply border-border;
   }
 
+  html {
+    /* Ensure proper scrolling on mobile devices */
+    height: 100%;
+    overflow-x: hidden;
+  }
+
   body {
     @apply bg-background text-foreground;
+    /* Ensure proper mobile scrolling */
+    height: 100%;
+    overflow-x: hidden;
+    /* Prevent horizontal scroll on mobile */
+    width: 100%;
+    /* Improve touch scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #root {
+    /* Ensure root container allows proper scrolling */
+    min-height: 100vh;
+    /* Use dvh for better mobile viewport handling */
+    min-height: 100dvh;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Ensure all containers allow proper mobile scrolling */
+  .container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* Fix for mobile viewport height issues */
+  @supports (height: 100dvh) {
+    .min-h-screen {
+      min-height: 100dvh;
+    }
+  }
+
+  /* Prevent zoom on input focus on iOS */
+  @media screen and (max-width: 767px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+
+  /* Ensure proper touch scrolling on mobile */
+  @media (max-width: 768px) {
+    body {
+      /* Prevent bounce scrolling on iOS */
+      overscroll-behavior: none;
+    }
+
+    /* Ensure dialogs and modals work properly on mobile */
+    .fixed {
+      /* Prevent fixed elements from causing scroll issues */
+      transform: translateZ(0);
+    }
+
+    /* Ensure cards and containers don't cause horizontal scroll */
+    .container {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    /* Improve grid layouts on mobile */
+    .grid {
+      overflow-x: hidden;
+    }
+
+    /* Ensure form elements are properly sized */
+    .w-full {
+      max-width: 100%;
+    }
+
+    /* Prevent content from extending beyond viewport */
+    * {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Ensure proper spacing for mobile safe areas */
+    .pb-safe-area-inset-bottom {
+      padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+
+    .pt-safe-area-inset-top {
+      padding-top: max(1rem, env(safe-area-inset-top));
+    }
+  }
+
+  /* Additional mobile improvements */
+  @media (max-width: 640px) {
+    /* Reduce padding on very small screens */
+    .container {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+
+    /* Ensure tables are scrollable horizontally */
+    .table-container {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Improve button sizing on mobile */
+    .btn-mobile {
+      min-height: 44px; /* iOS recommended touch target size */
+      padding: 0.75rem 1rem;
+    }
   }
 }

@@ -18,25 +18,35 @@ export function NIP19Page() {
 
   const { type } = decoded;
 
-  switch (type) {
-    case 'npub':
-    case 'nprofile':
-      // AI agent should implement profile view here
-      return <div>Profile placeholder</div>;
+  const renderContent = () => {
+    switch (type) {
+      case 'npub':
+      case 'nprofile':
+        // AI agent should implement profile view here
+        return <div className="text-center">Profile placeholder</div>;
 
-    case 'note':
-      // AI agent should implement note view here
-      return <div>Note placeholder</div>;
+      case 'note':
+        // AI agent should implement note view here
+        return <div className="text-center">Note placeholder</div>;
 
-    case 'nevent':
-      // AI agent should implement event view here
-      return <div>Event placeholder</div>;
+      case 'nevent':
+        // AI agent should implement event view here
+        return <div className="text-center">Event placeholder</div>;
 
-    case 'naddr':
-      // AI agent should implement addressable event view here
-      return <div>Addressable event placeholder</div>;
+      case 'naddr':
+        // AI agent should implement addressable event view here
+        return <div className="text-center">Addressable event placeholder</div>;
 
-    default:
-      return <NotFound />;
-  }
-} 
+      default:
+        return <NotFound />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
+      <div className="container mx-auto px-4 py-8 pb-safe-area-inset-bottom">
+        {renderContent()}
+      </div>
+    </div>
+  );
+}

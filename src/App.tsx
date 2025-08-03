@@ -13,6 +13,7 @@ import { NostrLoginProvider } from '@nostrify/react/login';
 import { AppProvider } from '@/components/AppProvider';
 import { NWCProvider } from '@/contexts/NWCContext';
 import { AppConfig } from '@/contexts/AppContext';
+import { useProfileRelaySync } from '@/hooks/useProfileRelaySync';
 import AppRouter from './AppRouter';
 
 const head = createHead({
@@ -34,6 +35,8 @@ const queryClient = new QueryClient({
 const defaultConfig: AppConfig = {
   theme: "light",
   relayUrl: "wss://relay.primal.net",
+  relayUrls: undefined,
+  useProfileRelays: false,
 };
 
 const presetRelays = [
@@ -42,6 +45,17 @@ const presetRelays = [
   { url: 'wss://relay.damus.io', name: 'Damus' },
   { url: 'wss://relay.primal.net', name: 'Primal' },
 ];
+
+function AppContent() {
+  // Sync profile relays when enabled
+  useProfileRelaySync();
+
+  return (
+    <Suspense>
+      <AppRouter />
+    </Suspense>
+  );
+}
 
 export function App() {
   return (
@@ -54,9 +68,7 @@ export function App() {
                 <TooltipProvider>
                   <Toaster />
                   <Sonner />
-                  <Suspense>
-                    <AppRouter />
-                  </Suspense>
+                  <AppContent />
                 </TooltipProvider>
               </NWCProvider>
             </NostrProvider>

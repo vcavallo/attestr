@@ -18,13 +18,13 @@ const NostrProvider: React.FC<NostrProviderProps> = (props) => {
   const pool = useRef<NPool | undefined>(undefined);
 
   // Use refs so the pool always has the latest data
-  const relayUrl = useRef<string>(config.relayUrl);
+  const configRef = useRef(config);
 
   // Update refs when config changes
   useEffect(() => {
-    relayUrl.current = config.relayUrl;
+    configRef.current = config;
     queryClient.resetQueries();
-  }, [config.relayUrl, queryClient]);
+  }, [config, queryClient]);
 
   // Initialize NPool only once
   if (!pool.current) {
@@ -33,22 +33,45 @@ const NostrProvider: React.FC<NostrProviderProps> = (props) => {
         return new NRelay1(url);
       },
       reqRouter(filters) {
-        return new Map([[relayUrl.current, filters]]);
-      },
-      eventRouter(_event: NostrEvent) {
-        // Publish to the selected relay
-        const allRelays = new Set<string>([relayUrl.current]);
+        const currentConfig = configRef.current;
 
-        // Also publish to the preset relays, capped to 5
-        for (const { url } of (presetRelays ?? [])) {
-          allRelays.add(url);
-
-          if (allRelays.size >= 5) {
-            break;
-          }
+        // Get effective relay URLs for reading
+        let readRelays: string[];
+        if (currentConfig.relayUrls && currentConfig.relayUrls.length > 0) {
+          readRelays = currentConfig.relayUrls;
+        } else {
+          readRelays = [currentConfig.relayUrl];
         }
 
-        return [...allRelays];
+        const relayMap = new Map<string, typeof filters>();
+
+        // Distribute the query to all read relays
+        readRelays.forEach(url => {
+          relayMap.set(url, filters);
+        });
+
+        return relayMap;
+      },
+      eventRouter(_event: NostrEvent) {
+        const currentConfig = configRef.current;
+
+        // For writing, use configured relays + preset relays for better distribution
+        const writeRelays = new Set<string>();
+
+        // Add configured relays
+        if (currentConfig.relayUrls && currentConfig.relayUrls.length > 0) {
+          currentConfig.relayUrls.forEach(url => writeRelays.add(url));
+        } else {
+          writeRelays.add(currentConfig.relayUrl);
+        }
+
+        // Add preset relays (up to 5 total)
+        for (const { url } of (presetRelays ?? [])) {
+          writeRelays.add(url);
+          if (writeRelays.size >= 5) break;
+        }
+
+        return Array.from(writeRelays);
       },
     });
   }

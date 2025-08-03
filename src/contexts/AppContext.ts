@@ -5,8 +5,12 @@ export type Theme = "dark" | "light" | "system";
 export interface AppConfig {
   /** Current theme */
   theme: Theme;
-  /** Selected relay URL */
+  /** Selected relay URL (for backward compatibility) */
   relayUrl: string;
+  /** Multiple relay URLs for reading */
+  relayUrls?: string[];
+  /** Whether to use relays from user profile (NIP-65) */
+  useProfileRelays?: boolean;
 }
 
 export interface AppContextType {
