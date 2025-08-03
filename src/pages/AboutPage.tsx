@@ -85,6 +85,12 @@ export function AboutPage() {
                   More robust agreements - like hashes of collections of Blossom files, pdfs, etc.
                 </span>
               </li>
+              <li className="flex items-start">
+                <span className="mr-2">•</span>
+                <span>
+                  Relay selection - pull from NIP-65 profile relays, choose one-off relay, publish to known "public relays", re-broadcast, etc
+                </span>
+              </li>
             </ul>
           </div>
 
